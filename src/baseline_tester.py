@@ -31,8 +31,11 @@ class BaselineTester:
 
     def run_test(self, eval_subset_size: int, run_seed: int, max_completion_length: int):
         """Executes a single baseline evaluation run."""
-        print(f"Loading evaluation data for baseline run with seed {run_seed}...")
-        eval_dataset = self.data_loader.load_math_data(subset_size=eval_subset_size, split="test", seed=run_seed)
+        evaluation_seed = self.eval_config["evaluation_seed"]
+        print(f"Loading baseline evaluation data with fixed seed {evaluation_seed}...")
+        eval_dataset = self.data_loader.load_math_data(
+            subset_size=eval_subset_size, split="test", seed=evaluation_seed
+        )
         eval_dataset = eval_dataset.map(lambda x: {"prompt": x["question"], "ground_truth": x["answer"]})  # No prompt formatting for raw baseline
         eval_dataset = eval_dataset.remove_columns(["question", "answer"])
         print(f"Evaluation dataset size: {len(eval_dataset)}")
